@@ -18,7 +18,7 @@ nix develop github:jgus-org/connectx3-flake
 
 Or take it from a flake input as `inputs.connectx3.devShells.${system}.default`.
 
-Following this flake's `nixpkgs` into your own does not change the tools you get — they come from its separate `nixpkgs-legacy` input, which exists precisely because the shell's payload is frozen (see below). Following `nixpkgs-legacy` would replace that frozen toolset with your own nixpkgs' copy, which is the one thing this flake exists to avoid.
+The shell uses the separate `nixpkgs-legacy` input. `flake-lib` has its own `nixpkgs` input, which the formatter and update machinery resolve independently.
 
 ## Tool vintage
 
@@ -39,31 +39,31 @@ Substitute the address (e.g. `83:00.0`) below. Where `sudo` reports `command not
 Query firmware info:
 
 ```bash
-sudo mstflint -d 83:00.0 query full
+sudo "$(command -v mstflint)" -d 83:00.0 query full
 ```
 
 Flash firmware. The image for this card is the `fw-ConnectX3-rel-2_42_5000-MCX354A-FCB_A2-A5-FlexBoot-3.4.752.bin` release, unzipped from the vendor's downloadable archive:
 
 ```bash
-sudo mstflint -d 83:00.0 -i fw-ConnectX3-rel-2_42_5000-MCX354A-FCB_A2-A5-FlexBoot-3.4.752.bin burn
+sudo "$(command -v mstflint)" -d 83:00.0 -i fw-ConnectX3-rel-2_42_5000-MCX354A-FCB_A2-A5-FlexBoot-3.4.752.bin burn
 ```
 
 Set both ports to Ethernet mode:
 
 ```bash
-sudo mstconfig -d 83:00.0 set LINK_TYPE_P1=2 LINK_TYPE_P2=2
+sudo "$(command -v mstconfig)" -d 83:00.0 set LINK_TYPE_P1=2 LINK_TYPE_P2=2
 ```
 
 UEFI boot options for the card only appear once its UEFI option is enabled. Check first:
 
 ```bash
-sudo mstconfig -d 83:00.0 query | grep UEFI
+sudo "$(command -v mstconfig)" -d 83:00.0 query | grep UEFI
 ```
 
 If `UEFI_HII_EN` (or a similar `UEFI_*` flag) appears, enable it:
 
 ```bash
-sudo mstconfig -d 83:00.0 set UEFI_HII_EN=1
+sudo "$(command -v mstconfig)" -d 83:00.0 set UEFI_HII_EN=1
 ```
 
 Both `set` commands write the card's non-volatile configuration, so query again after each one to confirm the write took.
