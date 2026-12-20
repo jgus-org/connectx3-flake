@@ -18,7 +18,7 @@ nix develop github:jgus-org/connectx3-flake
 
 Or take it from a flake input as `inputs.connectx3.devShells.${system}.default`.
 
-The shell uses the separate `nixpkgs-legacy` input. `flake-lib` has its own `nixpkgs` input, which the formatter and update machinery resolve independently.
+The shell's tools come from `nixpkgs-legacy`. The root flake has no direct `nixpkgs` input; `flake-lib` has its own `nixpkgs` input for its formatter and update machinery.
 
 ## Tool vintage
 
@@ -32,7 +32,7 @@ Run it on the machine the card is installed in, as root: these tools read and wr
 lspci | grep Mellanox
 ```
 
-Substitute the address (e.g. `83:00.0`) below. Where `sudo` reports `command not found`, it is because the tools live in the Nix store and `sudo`'s path does not carry them — invoke them by resolved path, as in `sudo $(command -v mstconfig)`.
+Substitute the address (e.g. `83:00.0`) below. Where `sudo` reports `command not found`, it is because the tools live in the Nix store and `sudo`'s path does not carry them — invoke them by resolved path, as in `sudo "$(command -v mstconfig)"`.
 
 ## Common commands
 
